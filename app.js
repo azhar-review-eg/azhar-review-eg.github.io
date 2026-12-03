@@ -4,7 +4,7 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? 
 const BATCHES = [
   { key: 'questions', id: '', label: 'الدفعة 1', reviewed: true },
   { key: 'batch2', id: 'b2-', label: 'الدفعة 2', reviewed: true },
-  { key: 'batch3', id: 'b3-', label: 'الدفعة 3', reviewed: false },
+  { key: 'batch3', id: 'b3-', label: 'الدفعة 3', reviewed: true },
 ];
 let grades = [], prog = store.get('azhar-progress.v1', {}), rev = store.get('azhar-review.v1', {}), installEvt = null;
 let st = { view: 'home' }, timer = null;
@@ -31,7 +31,7 @@ const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const tag = b => b.reviewed ? '<span class="tag">راجعها معلم</span>' : '<span class="tag warn">لم تُراجع بعد</span>';
 function go(v) { clearInterval(timer); st = v; render(); window.scrollTo(0, 0); }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (st.view === 'home') render(); });
-function head() { return '<h1>مراجعة الأزهر النهائية</h1><div class="sub">نسخة تجريبية · الدفعتان 1 و2 راجعهما معلم، الدفعة 3 لم تُراجع بعد</div>'; }
+function head() { return '<h1>مراجعة الأزهر النهائية</h1><div class="sub">نسخة تجريبية · الدفعات 1 و2 و3 راجعها معلم</div>'; }
 function home() {
   let h = head();
   const L = lvl(), into = game.xp - L * 100, todayN = game.today === day() ? game.n : 0, ring = Math.min(todayN / GOAL, 1);
