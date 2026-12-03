@@ -28,10 +28,10 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-const tag = b => b.reviewed ? '<span class="tag">راجعها معلم</span>' : '<span class="tag warn">لم تُراجع بعد</span>';
+const tag = (b, s) => b.reviewed && !(s && s.unreviewed) ? '<span class="tag">راجعها معلم</span>' : '<span class="tag warn">لم تُراجع بعد</span>';
 function go(v) { clearInterval(timer); st = v; render(); window.scrollTo(0, 0); }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (st.view === 'home') render(); });
-function head() { return '<h1>مراجعة الأزهر النهائية</h1><div class="sub">نسخة تجريبية · الدفعات 1 و2 و3 راجعها معلم</div>'; }
+function head() { return '<h1>مراجعة الأزهر النهائية</h1><div class="sub">نسخة تجريبية · الدفعات 1 و2 و3 في النحو راجعها معلم. أسئلة الابتدائي (الخامس والسادس) لم تُراجع بعد</div>'; }
 function home() {
   let h = head();
   const L = lvl(), into = game.xp - L * 100, todayN = game.today === day() ? game.n : 0, ring = Math.min(todayN / GOAL, 1);
@@ -52,10 +52,10 @@ function subject() {
   const [g, s] = find(); const p = prog[g.id + '/' + s.id];
   let h = `<button class="btn ghost" data-a="home">← الرئيسية</button><div class="sub">${esc(g.name)}</div><h1>${esc(s.name)}</h1><div class="card"><ul>${s.summary.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></div>`;
   for (const b of BATCHES) {
-    const n = s[b.key].length;
-    h += `<div class="card"><h2>${b.label} ${tag(b)}</h2><div class="row"><button class="btn primary" data-a="quiz" data-b="${b.key}">تدريب (${n})</button><button class="btn" data-a="quiz" data-b="${b.key}" data-t="1">امتحان بوقت</button><button class="btn" data-a="review" data-b="${b.key}">وضع المراجعة</button></div></div>`;
+    const n = s[b.key].length; if (!n) continue;
+    h += `<div class="card"><h2>${b.label} ${tag(b, s)}</h2><div class="row"><button class="btn primary" data-a="quiz" data-b="${b.key}">تدريب (${n})</button><button class="btn" data-a="quiz" data-b="${b.key}" data-t="1">امتحان بوقت</button><button class="btn" data-a="review" data-b="${b.key}">وضع المراجعة</button></div></div>`;
   }
-  h += '<div class="card"><h2>الدفعات 1 و2 و3 معًا</h2><div class="row"><button class="btn" data-a="quiz" data-b="all">اختبار مختلط</button><button class="btn" data-a="cards">بطاقات حفظ</button></div></div>';
+  h += '<div class="card"><h2>' + (s.batch2.length ? 'كل الدفعات معًا' : 'كل الأسئلة معًا') + '</h2><div class="row"><button class="btn" data-a="quiz" data-b="all">اختبار مختلط</button><button class="btn" data-a="cards">بطاقات حفظ</button></div></div>';
   h += `<div class="card"><h2>نقاط ضعفك</h2>${p && p.wrong.length ? '<div class="note">' + p.wrong.map(esc).join('، ') + '</div>' : '<div class="sub">لسه مفيش نقاط ضعف مسجلة.</div>'}</div>`;
   return h;
 }
